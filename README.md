@@ -1,75 +1,42 @@
-# VeriClaim Hackathon
+# VeriClaim
 
-VeriClaim est un prototype de tri et d'arbitrage de sinistres d'assurance. Le systeme recoit un dossier de sinistre automobile et produit une decision traceable, un score de risque de fraude et un projet de lettre.
+VeriClaim traite des dossiers synthétiques de sinistre automobile. Pour chaque dossier, il lit le formulaire JSON et le devis de réparation au format texte, retrouve les clauses utiles, puis explique la décision et le routage.
 
-Ce depot est le kit de depart des equipes. Il contient le sujet, le perimetre recommande, les contrats d'echange, un dossier de demonstration et la grille d'evaluation.
+## Installation et exécution
 
-## Demarrage rapide
+Prérequis **Python 3.11**. Depuis la racine du dépôt sous PowerShell.
 
-1. Lire [BRIEF.md](BRIEF.md), puis choisir un niveau d'ambition.
-2. Prendre connaissance du contrat [contracts/evidence-store.schema.json](contracts/evidence-store.schema.json).
-3. Executer la chaine sur [data/sample-claim](data/sample-claim/).
-4. Mesurer le resultat avec [EVALUATION.md](EVALUATION.md).
-5. Pour noter les equipes, suivre [EVALUATOR_GUIDE.md](EVALUATOR_GUIDE.md).
-6. Completer [SUBMISSION.md](SUBMISSION.md) avant la soutenance.
-7. Pour le workflow des branches et les acces directs, suivre [COLLABORATION.md](COLLABORATION.md).
-8. Pour les resultats et metriques a fournir, suivre [RESULTS_EXPECTATIONS.md](RESULTS_EXPECTATIONS.md).
-
-## Travail demande aux equipes
-
-Construire un prototype qui transforme un dossier de sinistre automobile en decision exploitable et verifiable.
-
-Le prototype doit au minimum :
-
-- recevoir et valider un dossier de sinistre ;
-- analyser au moins deux modalites, par exemple formulaire + image ou formulaire + document ;
-- produire des conclusions structurees dans l'EvidenceStore ;
-- rechercher les clauses pertinentes du contrat et citer les preuves utilisees ;
-- calculer un score de risque de fraude avec des signaux explicables ;
-- prendre une decision ou orienter le dossier vers une revue humaine ;
-- gerer au moins un fichier manquant, une information contradictoire ou une sortie invalide ;
-- fournir une demonstration, des tests et des mesures ;
-- documenter les choix techniques, les limites, la latence et le cout estime.
-
-Les equipes peuvent choisir le niveau de base, intermediaire ou avance decrit dans [BRIEF.md](BRIEF.md). Elles doivent privilegier une chaine complete et mesuree plutot qu'une couverture superficielle de toutes les modalites.
-
-## Dataset principal recommande
-
-Le projet recommande **VehiDE** pour l'analyse des dommages automobiles. Il contient environ 13 945 photos haute resolution et plus de 32 000 instances annotees. La page du dataset indique une licence Apache 2.0. Les instructions de telechargement reproductibles sont dans [data/vehide/README.md](data/vehide/README.md).
-
-Les images ne sont pas incluses dans GitHub en raison de leur taille ; chaque equipe les telecharge localement.
-
-Le pack de cas synthetiques inclut aussi des declarations, polices, clauses de contrat et resultats attendus pour tester le flux complet : [data/synthetic-dataset/README.md](data/synthetic-dataset/README.md).
-
-
-
-## Principes non negociables
-
-- Les donnees de demonstration sont synthetiques : ne jamais deposer de donnees personnelles reelles.
-- L'arbitre ne lit que l'EvidenceStore, jamais les pieces brutes.
-- Toute affirmation de decision doit citer un `evidence_id` existant.
-- Une sortie invalide doit etre rejetee explicitement et rester observable.
-- Les secrets restent dans un fichier `.env` local et ne sont jamais commites.
-
-## Structure
-
-```text
-BRIEF.md                 Sujet et objectifs
-ARCHITECTURE.md          Architecture cible et flux de demo
-DATASETS.md              Donnees autorisees et regles de confidentialite
-EVALUATION.md            Mesures et grille de notation
-SUBMISSION.md            Checklist de rendu des equipes
-EVALUATOR_GUIDE.md       Procedure de notation commune
-contracts/               Contrats JSON de l'interface entre agents
-data/sample-claim/       Dossier synthetique de demonstration
-data/synthetic-dataset/  Cas, polices et contrat synthetiques
-data/vehide/             Instructions pour le dataset image principal
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m vericlaim run CLM-SYN-001 --evidence-out results/evidence.json
 ```
 
-## Services optionnels
+Sous Linux ou macOS, utilise `.venv/bin/python` pour les deux dernières commandes. Le programme fonctionne localement avec les données du dépôt. La décision JSON s'affiche dans le terminal et `--evidence-out` écrit les preuves et leurs sources dans un fichier.
 
-Une implementation locale est acceptable. Les services suivants sont facultatifs : un fournisseur LLM, Supabase pour la persistance et Langfuse pour la tracabilite. Les equipes doivent documenter leurs choix et les limites de leur prototype.
+Pour traiter un formulaire JSON individuel, indique son chemin avec `--claims`. La commande accepte également `--policies` et `--contract` pour utiliser un autre registre de polices et un autre contrat structuré comme celui du kit.
 
-## Licence des donnees
+## Approche
 
-Chaque equipe doit verifier la licence des jeux de donnees externes utilises et l'indiquer dans sa presentation. Le dossier `data/sample-claim` est synthetique et fourni uniquement pour la demonstration.
+1. Pydantic valide le formulaire et la police. Le lecteur du devis extrait la référence, la date et le montant TTC.
+2. Le programme retrouve les clauses à partir des sections du contrat avec TF-IDF. Il conserve le texte et l'identifiant de chaque clause retrouvée dans l'`EvidenceStore`, avec les données extraites et les contrôles du dossier.
+3. Deux règles expliquent le score de risque. Un devis antérieur au sinistre ajoute 0,6. Un écart de montant supérieur à 250 EUR et à 20 % du montant déclaré ajoute 0,4. À partir de 0,6, un dossier collision soumis à ces contrôles part en revue fraude. Un écart de montant seul déclenche une revue humaine. Le score est un indicateur et la confiance affichée est une valeur de routage par règle.
+4. L'arbitre lit seulement l'`EvidenceStore`. Il applique les conditions de couverture et calcule le montant admissible pour une décision couverte. Un contrôle vérifie les références de preuve et les clauses de la sortie. Une sortie invalide déclenche une erreur explicite et un routage humain.
+
+Le schéma de référence appelle `pdf` le type de source du document. Le devis traité dans ce projet est le fichier texte fourni et son attribut `format` vaut `text/plain`.
+
+## Tests et démonstration
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m vericlaim evaluate
+.\.venv\Scripts\python.exe -m vericlaim run CLM-SYN-003
+```
+
+- Présenter `CLM-SYN-001`. Le devis vaut 1 850 EUR, la franchise vaut 300 EUR et la décision affiche 1 550 EUR de montant admissible.
+- Présenter `CLM-SYN-003`. Le devis référencé est daté d'avant le sinistre déclaré et son montant diffère du formulaire. Montrer les deux signaux et le routage en revue fraude.
+- Les quatre cas officiels sont comparés au fichier de référence après exécution. [Évaluation](results/evaluation.json) · [Exemple de décision](results/example-decision.json) · [Exemple de preuves](results/example-evidence-store.json)
+
+## Données et limites
+
+Les dossiers, polices et clauses viennent du [jeu synthétique officiel](data/synthetic-dataset/README.md). Le devis est repris du [dossier de démonstration](data/sample-claim/repair-estimate.txt). Le prototype couvre les règles automobiles de collision et de panne mécanique de ce corpus. L'extraction s'appuie sur le format du devis fourni et transmet un dossier à examiner si une pièce requise manque ou est illisible. Les quatre cas servent à vérifier le comportement attendu sur ce corpus. Les seuils de risque et les temps mesurés demanderaient une validation sur un corpus indépendant plus vaste.
