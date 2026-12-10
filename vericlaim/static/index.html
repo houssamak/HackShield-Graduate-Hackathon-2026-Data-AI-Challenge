@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14266c">
+  <title>VeriClaim · Sinistres automobiles</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">V</span><span>VeriClaim</span></div>
+      <span class="masthead-label">HackShield 2026</span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-copy">
+        <p class="eyebrow">Assurance automobile</p>
+        <h1 id="page-title">Dossiers de sinistre</h1>
+        <p>Du formulaire à la décision, chaque conclusion renvoie à sa preuve.</p>
+      </div>
+      <div class="motif" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </section>
+
+    <div class="desk">
+      <aside class="dossier-picker" aria-labelledby="picker-title">
+        <div class="picker-inner">
+          <h2 id="picker-title">Choisir un dossier</h2>
+          <div class="mode" role="group" aria-label="Source du dossier">
+            <button id="examples-mode" type="button" aria-pressed="true">Cas fournis</button>
+            <button id="import-mode" type="button" aria-pressed="false">Importer</button>
+          </div>
+          <div id="cases" class="cases" role="group" aria-label="Dossiers synthétiques"></div>
+          <div id="upload" hidden>
+            <label for="form-file">Formulaire JSON</label>
+            <input id="form-file" type="file" accept=".json,application/json">
+            <label for="estimate-file">Devis TXT <span>facultatif</span></label>
+            <input id="estimate-file" type="file" accept=".txt,text/plain">
+          </div>
+          <button id="analyze" class="primary" type="button" disabled>Analyser le dossier <span aria-hidden="true">↗</span></button>
+        </div>
+      </aside>
+
+      <section class="result" aria-label="Résultat de l’analyse" aria-busy="true">
+        <p id="notice" class="notice" role="status">Chargement des dossiers…</p>
+        <div id="record" hidden>
+          <article class="decision">
+            <div class="decision-meta">
+              <span id="result-id" class="case-code"></span>
+              <span id="route" class="route"></span>
+            </div>
+            <h2 id="decision-title"></h2>
+            <p id="explanation"></p>
+            <dl class="readouts">
+              <div><dt>Montant admissible</dt><dd id="amount"></dd></div>
+              <div class="risk-reading">
+                <dt>Risque de fraude</dt>
+                <dd><span id="risk"></span><span id="score"></span></dd>
+                <div id="risk-scale" class="risk-scale" role="meter" aria-label="Score de risque" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+                  <i id="risk-fill"></i><i class="threshold"></i>
+                </div>
+              </div>
+              <div><dt>Temps d’analyse</dt><dd id="elapsed"></dd></div>
+            </dl>
+          </article>
+
+          <section id="issues" class="issues" aria-labelledby="issues-title" hidden>
+            <h3 id="issues-title">Points à vérifier</h3>
+            <ul id="issue-list"></ul>
+          </section>
+
+          <section class="trail" aria-labelledby="trail-title">
+            <div class="trail-heading"><h2 id="trail-title">Pièces &amp; clauses</h2><span id="evidence-count"></span></div>
+            <div id="evidence-list"></div>
+          </section>
+        </div>
+      </section>
+    </div>
+    <footer class="footer"><span>VeriClaim</span><span>Démonstration sur dossiers synthétiques</span></footer>
+  </main>
+</body>
+</html>

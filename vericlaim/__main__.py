@@ -100,10 +100,17 @@ def main():
     run.add_argument("--contract", type=Path, default=CONTRACT)
     run.add_argument("--evidence-out", type=Path)
     commands.add_parser("evaluate", help="Évaluer les quatre dossiers synthétiques contrôlés.")
+    ui = commands.add_parser("serve", help="Ouvrir l'interface de démonstration en local.")
+    ui.add_argument("--port", type=int, default=8000)
     args = parser.parse_args()
     try:
         if args.command == "evaluate":
             return evaluate()
+        if args.command == "serve":
+            from .web import serve
+
+            serve(CLAIMS, POLICIES, CONTRACT, args.port)
+            return 0
         outcome = process(args.claims, args.policies, args.contract, args.claim_id)
         if args.evidence_out:
             save_json(args.evidence_out, outcome.store.model_dump())

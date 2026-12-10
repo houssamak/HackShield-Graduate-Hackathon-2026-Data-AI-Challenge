@@ -16,6 +16,14 @@ Sous Linux ou macOS, utilise `.venv/bin/python` pour les deux dernières command
 
 Pour traiter un formulaire JSON individuel, indique son chemin avec `--claims`. La commande accepte également `--policies` et `--contract` pour utiliser un autre registre de polices et un autre contrat structuré comme celui du kit.
 
+### Interface de démonstration
+
+```powershell
+.\.venv\Scripts\python.exe -m vericlaim serve
+```
+
+Ouvre [VeriClaim en local](http://127.0.0.1:8000). Choisis un cas fourni ou importe un formulaire JSON individuel et son devis TXT dans l’onglet **Importer**. Clique sur **Analyser le dossier**, puis ouvre les preuves et les clauses dans le résultat. Le traitement utilise le moteur de la commande `run` et le registre de polices synthétiques fourni. Pour arrêter le serveur, appuie sur `Ctrl+C` dans le terminal.
+
 ## Approche
 
 1. Pydantic valide le formulaire et la police. Le lecteur du devis extrait la référence, la date et le montant TTC.
