@@ -20,12 +20,6 @@ button { cursor: pointer; }
 button:disabled { cursor: wait; opacity: .63; }
 :focus-visible { outline: 3px solid #d03749; outline-offset: 3px; }
 .shell { width: min(1320px, calc(100% - 96px)); margin-inline: auto; }
-.masthead { background: var(--white); border-bottom: 1px solid var(--line); }
-.masthead-inner { height: 71px; display: flex; justify-content: space-between; align-items: center; }
-.brand { display: flex; align-items: center; gap: 11px; font-size: 21px; font-weight: 760; letter-spacing: -.04em; }
-.brand-mark { display: grid; place-items: center; position: relative; width: 35px; height: 35px; background: var(--blue); color: white; overflow: hidden; font: italic 22px Georgia, serif; }
-.brand-mark::after { content: ""; position: absolute; background: var(--red); width: 22px; height: 3px; transform: rotate(-52deg); top: 6px; right: -7px; }
-.masthead-label { color: var(--muted); font-size: 13px; font-weight: 650; }
 .intro { position: relative; overflow: hidden; display: flex; align-items: center; min-height: 202px; margin-top: 27px; padding: 32px 41px; color: white; background: #162777; }
 .intro-copy { position: relative; z-index: 1; }
 .eyebrow { font-size: 11px; text-transform: uppercase; font-weight: 750; letter-spacing: .18em; color: #e2e9ff; margin: 0 0 10px; }
@@ -107,7 +101,6 @@ button:disabled { cursor: wait; opacity: .63; }
 }
 @media (max-width: 650px) {
   .shell { width: calc(100% - 28px); }
-  .masthead-inner { height: 55px; }
   .intro { margin-top: 14px; min-height: 155px; padding: 20px 16px; }
   .intro-copy > p:last-child { max-width: 260px; font-size: 13px; }
   .motif { opacity: .46; }
